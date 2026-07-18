@@ -1,6 +1,9 @@
 # Secrets — never commit your cobalt cookie
 .env
 
+# Separate project — the writable backbone lives here but is its own repo
+dnd-backbone/
+
 # Python
 __pycache__/
 *.py[cod]
