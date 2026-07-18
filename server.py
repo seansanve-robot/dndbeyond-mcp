@@ -259,10 +259,29 @@ def roll_dice(expression: str) -> str:
 # SRD content search via Open5e
 # --------------------------------------------------------------------------- #
 def _open5e_search(resource: str, query: str, limit: int) -> list[dict]:
+    # Open5e's `search` is full-text over name AND description, so e.g. searching
+    # "fireball" can rank "Antimagic Field" first (its text mentions fireball).
+    # Over-fetch, then re-rank so name matches win, and trim to the caller's limit.
+    fetch = max(limit, 20)
     with _client() as c:
-        resp = c.get(f"{OPEN5E_BASE}/{resource}/", params={"search": query, "limit": limit})
+        resp = c.get(f"{OPEN5E_BASE}/{resource}/", params={"search": query, "limit": fetch})
         resp.raise_for_status()
-        return resp.json().get("results", [])
+        results = resp.json().get("results", [])
+
+    q = query.strip().lower()
+
+    def rank(item: dict) -> int:
+        name = (item.get("name") or "").lower()
+        if name == q:
+            return 0
+        if name.startswith(q):
+            return 1
+        if q in name:
+            return 2
+        return 3
+
+    results.sort(key=rank)  # stable: preserves Open5e's order within each tier
+    return results[:limit]
 
 
 @mcp.tool()

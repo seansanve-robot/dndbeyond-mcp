@@ -39,6 +39,25 @@ D&D Beyond. Find the character ID in the sheet URL: `dndbeyond.com/characters/<I
    python3 server.py
    ```
 
+## Testing
+
+A smoke test verifies tool registration, the dice roller (offline), the SRD
+search (live), and optionally a real character sheet:
+
+```bash
+python tests/test_smoke.py
+```
+
+To also test a public character sheet, pass its ID (from a
+`dndbeyond.com/characters/<ID>` URL):
+
+```bash
+python tests/test_smoke.py --character 24998307
+```
+
+Offline checks always run; the live SRD search is reported as `SKIP` (not a
+failure) if you have no network. A clean run ends with `smoke test passed`.
+
 ## Connect to Claude Desktop
 
 Edit your Claude Desktop config file:
@@ -53,7 +72,7 @@ Add this server (use the **absolute path** to `server.py`, and your real `python
   "mcpServers": {
     "dndbeyond": {
       "command": "python3",
-      "args": ["/ABSOLUTE/PATH/TO/dndbeyond-mcp/server.py"],
+      "args": ["/Users/seansanve/dndbeyond-mcp/server.py"],
       "env": {
         "DDB_COBALT_COOKIE": ""
       }
@@ -61,6 +80,11 @@ Add this server (use the **absolute path** to `server.py`, and your real `python
   }
 }
 ```
+
+> Replace the path above with wherever this folder lives on your machine. If you
+> use a virtualenv, point `command` at that venv's python (e.g.
+> `/Users/seansanve/dndbeyond-mcp/.venv/bin/python`) so the `mcp` and `httpx`
+> dependencies are available.
 
 Restart Claude Desktop. You should see the `dndbeyond` tools appear. Try:
 
